@@ -1,0 +1,18 @@
+{
+  "label": "avx",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-march=x86-64",
+    "-mavx"
+  ],
+  "backend": "vec128",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "machine": "x86_64",
+  "system": "Linux",
+  "cpu_affinity": [
+    4
+  ]
+}
