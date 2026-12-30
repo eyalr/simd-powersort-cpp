@@ -35,7 +35,7 @@ For the AVX2 path studied in the paper, run `make check CXXFLAGS="-O3 -march=x86
 
 Powersort identifies existing runs and groups up to four neighboring runs at a time. Depending on their shape, a group can use a direct merge or a sequence of pair merges. The AVX2 pair merge can process sixteen outputs at once. A shorter endpoint test lets it find blocks worth copying even when those windows mix the two runs. Both ways of starting a copy share a search loop. The test steers the work, while exact key comparisons enforce stability.
 
-The headers, three standalone checks and optional dispatcher match the research snapshot `e23b88dd2e40820166551c98bfac84f521b1b70d`. This distribution is self-contained. It includes no benchmark datasets, external sorting libraries or runtime patches.
+The four-way sorter and its binary sparse-input path share the run scheduler in `run_schedule.hpp`. The scheduler chooses which runs to merge. The backends supply run building, scratch management and merge kernels. The implementation builds on research snapshot `e23b88dd2e40820166551c98bfac84f521b1b70d` and can be used as a self-contained set of headers.
 
 ## Background
 
