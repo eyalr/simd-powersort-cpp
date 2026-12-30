@@ -8,9 +8,7 @@
     "-mavx"
   ],
   "backend": "vec128",
-  "intel_backend": "none",
   "pdqsort": "b1ef26a55cdb60d236a5cb199c4234c704f46726",
-  "x86_simd_sort": null,
   "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
   "cpu": "AMD EPYC 9V74 80-Core Processor",
   "machine": "x86_64",

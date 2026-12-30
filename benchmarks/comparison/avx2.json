@@ -8,9 +8,7 @@
     "-mavx2"
   ],
   "backend": "avx2",
-  "intel_backend": "avx2",
   "pdqsort": "b1ef26a55cdb60d236a5cb199c4234c704f46726",
-  "x86_simd_sort": "a96a61d788a4cfacb50d182052186a8c36da5269",
   "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
   "cpu": "AMD EPYC 9V74 80-Core Processor",
   "machine": "x86_64",

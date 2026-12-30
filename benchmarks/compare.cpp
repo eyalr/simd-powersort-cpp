@@ -1,10 +1,7 @@
-// Compare complete sorts of the same records. Intel's column-only time is separate.
+// Compare complete sorts of the same records.
 #include "../fourway.hpp"
 #include "competitors.hpp"
 #include "workloads.hpp"
-#ifdef POWERSORT_BENCH_INTEL
-#include "intel.hpp"
-#endif
 #include <cstdio>
 #include <cstdlib>
 #include <numeric>
@@ -24,10 +21,6 @@ constexpr Method methods[] = {
     {"pdq", competitors::pdq_default, false},
     {"pdq_branchless", competitors::pdq, false},
     {"radix", competitors::radix, true},
-#ifdef POWERSORT_BENCH_INTEL
-    {"intel", competitors::intel, false},
-    {"columns", nullptr, false},
-#endif
 };
 constexpr unsigned count = std::size(methods);
 constexpr unsigned rounds = 24;
@@ -74,33 +67,15 @@ void measure(std::string_view name, size_t n, uint32_t seed, std::mt19937& rng) 
     Rows expected = input, work(n);
     competitors::stable(expected.data(), n);
     std::vector<unsigned char> seen(n);
-#ifdef POWERSORT_BENCH_INTEL
-    std::vector<uint32_t> keys(n), values(n);
-#endif
     const auto orders = schedule(rng);
     for (int r = -1; r < int(rounds); ++r) {
         const Order& order = r < 0 ? orders.back() : orders[r];
         std::array<uint64_t, count> elapsed{};
         for (auto m : order) {
-#ifdef POWERSORT_BENCH_INTEL
-            if (!methods[m].sort) {
-                // Diagnostic only. Start and finish in the library's native layout.
-                for (size_t i = 0; i < n; ++i) {
-                    keys[i] = input[i].key;
-                    values[i] = input[i].payload;
-                }
-                auto t = cpu_ns();
-                competitors::intel_columns(keys.data(), values.data(), n);
-                elapsed[m] = cpu_ns() - t;
-                for (size_t i = 0; i < n; ++i) work[i] = {values[i], keys[i]};
-            } else
-#endif
-            {
-                std::copy(input.begin(), input.end(), work.begin());
-                auto t = cpu_ns();
-                methods[m].sort(work.data(), n);
-                elapsed[m] = cpu_ns() - t;
-            }
+            std::copy(input.begin(), input.end(), work.begin());
+            auto t = cpu_ns();
+            methods[m].sort(work.data(), n);
+            elapsed[m] = cpu_ns() - t;
             verify(input, expected, work, seen, methods[m].stable);
             if (!elapsed[m]) throw std::runtime_error("insufficient CPU clock resolution");
         }
@@ -114,12 +89,7 @@ void measure(std::string_view name, size_t n, uint32_t seed, std::mt19937& rng) 
 } // namespace
 
 int main() {
-#ifdef POWERSORT_BENCH_INTEL
-    auto intel = competitors::intel_backend();
-#else
-    auto intel = "none";
-#endif
-    std::fprintf(stderr, "%s %s\n", powersort::simd_backend(), intel);
+    std::fprintf(stderr, "%s\n", powersort::simd_backend());
     std::printf("case,n,seed,round,order");
     for (auto method : methods) std::printf(",%s_ns", method.name);
     std::putchar('\n');
