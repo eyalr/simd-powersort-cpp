@@ -1,12 +1,16 @@
 # Native comparisons with binary Powersort
 
-All numbers compare the stable four-way sorter to the repository’s own **binary Powersort** on the same data and compiler target. Each cell is the median paired CPU time of the baseline divided by that of `sort4` for one input, combined by geometric mean over inputs. Values above 1× favor `sort4`. A speed ratio is relative to the baseline in the same build. To compare absolute times across builds, see the raw CSVs.
+For the C++ library, pdqsort, radix and Intel comparisons, see [other sorting algorithms](comparison/README.md). The [AVX-512 store experiment](store_control/README.md) checks one surprising result.
+
+All numbers below compare the stable four-way sorter to the repository’s own **binary Powersort** on the same data and compiler target. Each cell is the median paired CPU time of the baseline divided by that of `sort4` for one input, combined by geometric mean over inputs. Values above 1× favor `sort4`. A speed ratio is relative to the baseline in the same build. To compare absolute times across builds, see the raw CSVs.
 
 - **Regular** is `powersort::sort<false, powersort::Merge::branching>`, with scalar run detection, insertion extension, ordinary branching two-way merging and galloping. Every workload column uses Regular.
 - **Conditional** uses `Merge::scalar` with a conditional value selection and cursor increments. This alternate baseline appears in one overall column.
 - **Four** is `powersort::sort4`, including run formation, schedule selection, allocation, merging and any fallbacks. All three methods compile in the same translation unit. Normal compiler optimizations are enabled, including automatic vectorization.
 
 ## Recorded native results
+
+These earlier timings use the sorter in [935e68b](https://github.com/eyalr/simd-powersort-cpp/commit/935e68b3e59fe2150ed324f075423de831500565), before the run scheduler was moved to a shared header. The [other algorithm comparisons](comparison/README.md) use the revised scheduler. Each experiment times its own baselines on the same inputs.
 
 Linux x86-64 on one AMD EPYC 9V74 VM, GCC 14.2, C++20, `-O3 -DNDEBUG`, pinned to logical CPU 4. The rows are target builds on this host. They do not establish performance on older processors with those ISA limits. The precise flags and raw samples are in [results](results/).
 

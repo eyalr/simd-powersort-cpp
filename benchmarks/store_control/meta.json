@@ -1,0 +1,27 @@
+{
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-march=x86-64",
+    "-mavx512f",
+    "-mavx512dq",
+    "-mavx512vl"
+  ],
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpu_affinity": [
+    4
+  ],
+  "x86_simd_sort": "a96a61d788a4cfacb50d182052186a8c36da5269",
+  "vpcompressd_sites": {
+    "stock": {
+      "memory": 64,
+      "register": 0
+    },
+    "split": {
+      "memory": 0,
+      "register": 64
+    }
+  }
+}
