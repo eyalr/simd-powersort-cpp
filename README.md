@@ -29,13 +29,24 @@ For the AVX2 path studied in the paper, run `make check CXXFLAGS="-O3 -march=x86
 
 ## Benchmarks
 
+[Compare with C++, pdqsort, radix sort and x86-simd-sort](benchmarks/comparison/README.md) across eight builds on one AMD EPYC 9V74 VM. This **AVX2** excerpt shows competitor CPU time divided by four-way Powersort time. Above 1× favors Powersort.
+
+| Input | std::sort | std::stable_sort | pdqsort | Branchless pdqsort | LSD8 | Intel records |
+| --- | --- | --- | --- | --- | --- | --- |
+| Random keys | 2.43× | 2.70× | 2.25× | 1.18× | 0.46× | 0.49× |
+| 16 values | 2.13× | 2.77× | 1.16× | 0.46× | 0.29× | 0.22× |
+| 16 sorted batches | 6.37× | 4.23× | 5.53× | 5.12× | 1.82× | 2.28× |
+| All seven families | 9.97× | 8.36× | 4.09× | 3.31× | 2.52× | 4.13× |
+
+On random keys, stable byte radix sort (LSD8) and Intel’s key-value sort were faster than Powersort. Powersort led on the sorted batches. The overall geometric mean weights all seven families equally, including ascending and descending inputs. The stable alternatives here are `std::stable_sort` and LSD8. The Intel timing includes layout conversion. A [separate AVX-512 experiment](benchmarks/store_control/README.md) shows how much the Intel comparison depends on the instructions used to store selected values.
+
 [Compare against regular binary Powersort](benchmarks/README.md) or run `python3 benchmarks/run.py --matrix` on a supported host. The recorded overall throughput ratios for scalar, SSE2, SSE4.2, AVX, AVX2 and AVX-512F builds are 0.858×, 1.554×, 1.664×, 1.801×, 2.169× and 2.636× on one x86-64 CPU. Every build uses its own binary baseline. The benchmark includes raw CPU times and checks every output against a stable reference.
 
 ## What the implementation does
 
 Powersort identifies existing runs and groups up to four neighboring runs at a time. Depending on their shape, a group can use a direct merge or a sequence of pair merges. The AVX2 pair merge can process sixteen outputs at once. A shorter endpoint test lets it find blocks worth copying even when those windows mix the two runs. Both ways of starting a copy share a search loop. The test steers the work, while exact key comparisons enforce stability.
 
-The headers, three standalone checks and optional dispatcher match the research snapshot `e23b88dd2e40820166551c98bfac84f521b1b70d`. This distribution is self-contained. It includes no benchmark datasets, external sorting libraries or runtime patches.
+The headers, three standalone checks and optional dispatcher match the research snapshot `e23b88dd2e40820166551c98bfac84f521b1b70d`. The sorter and its tests are self-contained. The optional comparisons fetch no code automatically. Their instructions pin external headers to specific revisions.
 
 ## Background
 

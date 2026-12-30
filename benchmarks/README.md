@@ -1,6 +1,8 @@
 # Native comparisons with binary Powersort
 
-All numbers compare the stable four-way sorter to the repository’s own **binary Powersort** on the same data and compiler target. Each cell is the median paired CPU time of the baseline divided by that of `sort4` for one input, combined by geometric mean over inputs. Values above 1× favor `sort4`. A speed ratio is relative to the baseline in the same build. To compare absolute times across builds, see the raw CSVs.
+For the C++ library, pdqsort, radix and Intel comparisons, see [other sorting algorithms](comparison/README.md). The [AVX-512 store experiment](store_control/README.md) checks one surprising result.
+
+All numbers below compare the stable four-way sorter to the repository’s own **binary Powersort** on the same data and compiler target. Each cell is the median paired CPU time of the baseline divided by that of `sort4` for one input, combined by geometric mean over inputs. Values above 1× favor `sort4`. A speed ratio is relative to the baseline in the same build. To compare absolute times across builds, see the raw CSVs.
 
 - **Regular** is `powersort::sort<false, powersort::Merge::branching>`, with scalar run detection, insertion extension, ordinary branching two-way merging and galloping. Every workload column uses Regular.
 - **Conditional** uses `Merge::scalar` with a conditional value selection and cursor increments. This alternate baseline appears in one overall column.

@@ -38,9 +38,12 @@ def cpu():
                 return line.split(':', 1)[-1].strip()
     return platform.processor() or platform.machine()
 
-def targets(args):
-    if not args.matrix:
-        return {args.label: shlex.split(args.flags)}
+def x86_features():
+    lines = Path('/proc/cpuinfo').read_text().splitlines()
+    per_cpu = [set(line.split(':', 1)[1].split()) for line in lines if line.startswith('flags')]
+    return set.intersection(*per_cpu) if per_cpu else set()
+
+def native_targets():
     if platform.machine().lower() in ('aarch64','arm64'):
         result = {'scalar':['-DPOWERSORT_FORCE_SCALAR'], 'neon':['-march=armv8-a+simd']}
         info = Path('/proc/cpuinfo')
@@ -51,9 +54,8 @@ def targets(args):
                 result['sve'] = ['-march=armv8-a+sve']
         return result
     if platform.machine() not in ('x86_64', 'amd64') or not Path('/proc/cpuinfo').exists():
-        raise SystemExit('Use --label and --flags on this host. --matrix covers Linux x86-64 and AArch64.')
-    flags = set.intersection(*(set(line.split(':',1)[1].split()) for line in
-                               Path('/proc/cpuinfo').read_text().splitlines() if line.startswith('flags')))
+        raise SystemExit('Automatic target selection covers Linux x86-64 and AArch64.')
+    flags = x86_features()
     choices = {'scalar':['-march=x86-64','-DPOWERSORT_FORCE_SCALAR'],
                'sse2':['-march=x86-64']}
     for feat in ('sse4_2','avx','avx2','avx512f'):
@@ -62,7 +64,7 @@ def targets(args):
     return choices
 
 def run(args):
-    options = targets(args)
+    options = native_targets() if args.matrix else {args.label: shlex.split(args.flags)}
     if any(not k.replace('_','').replace('-','').isalnum() for k in options):
         raise SystemExit('invalid target label')
     cxx = shlex.split(os.environ.get('CXX', 'c++'))
